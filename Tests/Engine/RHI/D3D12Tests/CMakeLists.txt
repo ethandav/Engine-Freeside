@@ -8,5 +8,5 @@ target_link_libraries(RHID3D12Tests PRIVATE
 )
 
 target_include_directories(RHID3D12Tests PRIVATE
-    ${PROJECT_SOURCE_DIR}/Engine/RHI/D3D12/Private
+    ${PROJECT_SOURCE_DIR}/Engine/RHI/Private/D3D12/Public
 )
