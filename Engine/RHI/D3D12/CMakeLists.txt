@@ -9,7 +9,10 @@ target_include_directories(RHI_D3D12
     PUBLIC  "${CMAKE_CURRENT_SOURCE_DIR}/Public"
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/Private")
 
-target_link_libraries(RHI_D3D12 PRIVATE
-    d3d12
-    dxgi
+target_link_libraries(RHI_D3D12
+    PUBLIC
+        RHI
+    PRIVATE
+        d3d12
+        dxgi
 )

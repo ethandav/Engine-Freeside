@@ -1,7 +1,8 @@
 #include <gtest/gtest.h>
-#include "RHID3D12.h"
+#include "D3D12Device.h"
 
 TEST(RHITests, Initialization)
 {
-    EXPECT_NO_THROW(RHID3D12::InitializeD3D12());
+	D3D12Device device;
+	EXPECT_NO_THROW(device.Initialize());
 }
