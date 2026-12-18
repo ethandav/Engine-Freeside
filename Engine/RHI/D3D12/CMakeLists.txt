@@ -18,8 +18,3 @@ target_link_libraries(RHI_D3D12
         dxgi
 	dxguid
 )
-
-add_compile_definitions(
-    WIN32_LEAN_AND_MEAN
-    NOMINMAX
-)

@@ -9,4 +9,9 @@ target_include_directories(FS_CORE
     PUBLIC  "${CMAKE_CURRENT_SOURCE_DIR}/Public"
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/Private")
 
-add_subdirectory(Public/Windows)
+if(WIN32)
+    target_compile_definitions(FS_CORE PUBLIC
+        WIN32_LEAN_AND_MEAN
+        NOMINMAX
+    )
+endif()
