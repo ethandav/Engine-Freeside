@@ -29,7 +29,7 @@ namespace RHID3D12
 		HRESULT CreateCommandQueues();
 
 		Microsoft::WRL::ComPtr<ID3D12Debug> m_debugController;
-		Microsoft::WRL::ComPtr<ID3D12Device> m_device;
+		Microsoft::WRL::ComPtr<ID3D12Device10> m_device;
 		Microsoft::WRL::ComPtr<IDXGIFactory7> m_factory;
 		Microsoft::WRL::ComPtr<IDXGIAdapter1> m_hardwareAdapter;
 

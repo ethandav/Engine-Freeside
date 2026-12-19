@@ -13,8 +13,9 @@ target_link_libraries(RHI_D3D12
     PUBLIC
         RHI
     PRIVATE
-	FS_CORE
+	    FS_CORE
+        FS_AGILITY_SDK
         d3d12
         dxgi
-	dxguid
+	    dxguid
 )

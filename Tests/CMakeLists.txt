@@ -11,4 +11,6 @@ FetchContent_MakeAvailable(googletest)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${OUTPUT_DIR}/Tests/bin")
 
+include(GoogleTest)
+
 add_subdirectory(Engine)
