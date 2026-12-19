@@ -7,6 +7,21 @@ namespace RHID3D12
 {
     HRESULT BindlessHeap::Initialize(ID3D12Device10* device, uint32_t capacity)
     {
+        if(m_heap != nullptr)
+        {
+            return E_UNEXPECTED;
+        }
+
+        if(device == nullptr)
+        {
+            return E_INVALIDARG;
+        }
+
+        if(capacity <= 0)
+        {
+            return E_INVALIDARG;
+        }
+
         D3D12_DESCRIPTOR_HEAP_DESC desc = {};
         desc.NumDescriptors = capacity;
         desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
