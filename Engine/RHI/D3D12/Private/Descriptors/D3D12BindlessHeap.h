@@ -20,7 +20,6 @@ namespace FS::RHI::D3D12
         BindlessHeap& operator=(const BindlessHeap&) = delete;
         HRESULT Initialize(ID3D12Device10* device, uint32_t capacity);
         [[nodiscard]] DescriptorAllocation Allocate();
-        [[nodiscard]] bool IsAllocationValidLocked(DescriptorAllocation allocation) const noexcept;
         D3D12_CPU_DESCRIPTOR_HANDLE GetCPUHandle(DescriptorAllocation allocation) const;
         D3D12_GPU_DESCRIPTOR_HANDLE GetGPUHandle(DescriptorAllocation allocation) const;
         void Retire(DescriptorAllocation allocation, uint64_t graphicsFence, uint64_t computeFence);
@@ -30,6 +29,8 @@ namespace FS::RHI::D3D12
             return m_heap.Get();
         }
     private:
+        // Caller must hold m_mutex.
+        [[nodiscard]] bool IsAllocationValidLocked(DescriptorAllocation allocation) const noexcept;
         void ReclaimSlot(uint32_t index);
     private:
         enum class SlotState : uint8_t
@@ -53,6 +54,6 @@ namespace FS::RHI::D3D12
         std::vector<uint32_t> m_generations;
         std::vector<SlotState> m_states;
         std::vector<PendingRelease> m_pendingReleases;
-        std::mutex m_mutex;
+        mutable std::mutex m_mutex;
     };
 }

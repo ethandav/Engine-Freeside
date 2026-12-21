@@ -386,4 +386,66 @@ namespace
         ASSERT_NO_FATAL_FAILURE(ExpectRecycled(slot));
         EXPECT_FALSE(heap.Allocate().IsValid());
     }
+
+    TEST_F(BindlessHeapTests, InitializeRejectsNullDevice)
+    {
+        FS::RHI::D3D12::BindlessHeap fresh;
+        EXPECT_EQ(fresh.Initialize(nullptr, Capacity), E_INVALIDARG);
+        EXPECT_EQ(fresh.GetNativeHeap(), nullptr);
+        EXPECT_FALSE(fresh.Allocate().IsValid());
+    }
+
+    TEST_F(BindlessHeapTests, InitializeRejectsZeroCapacity)
+    {
+        FS::RHI::D3D12::BindlessHeap fresh;
+        EXPECT_EQ(fresh.Initialize(m_device.Get(), 0), E_INVALIDARG);
+        EXPECT_EQ(fresh.GetNativeHeap(), nullptr);
+        EXPECT_FALSE(fresh.Allocate().IsValid());
+    }
+
+    TEST_F(BindlessHeapTests, HandlesAreOffsetByIndexTimesIncrement)
+    {
+        ASSERT_NO_FATAL_FAILURE(FillHeap());
+
+        ID3D12DescriptorHeap* nativeHeap = heap.GetNativeHeap();
+        const SIZE_T cpuStart = nativeHeap->GetCPUDescriptorHandleForHeapStart().ptr;
+        const UINT64 gpuStart = nativeHeap->GetGPUDescriptorHandleForHeapStart().ptr;
+        const UINT increment = m_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+
+        for (const DescriptorAllocation& allocation : slots)
+        {
+            SCOPED_TRACE(allocation.index);
+            EXPECT_EQ(allocation.type, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+            EXPECT_EQ(heap.GetCPUHandle(allocation).ptr, cpuStart + static_cast<SIZE_T>(allocation.index) * increment);
+            EXPECT_EQ(heap.GetGPUHandle(allocation).ptr, gpuStart + static_cast<UINT64>(allocation.index) * increment);
+        }
+    }
+
+#if defined(_DEBUG)
+    // Handle validation is compiled only into _DEBUG builds of BindlessHeap.
+    TEST_F(BindlessHeapTests, StaleAllocationCannotGetCPUHandle)
+    {
+        ASSERT_NO_FATAL_FAILURE(FillHeap());
+        heap.Retire(slot, Graphics, Compute);
+
+        EXPECT_DEATH({
+            RedirectAssertionOutput();
+            (void)heap.GetCPUHandle(slot);
+        }, "Invalid or stale CPU descriptor allocation");
+    }
+
+    TEST_F(BindlessHeapTests, StaleAllocationCannotGetGPUHandle)
+    {
+        ASSERT_NO_FATAL_FAILURE(FillHeap());
+        heap.Retire(slot, Graphics, Compute);
+        heap.CollectGarbage(Graphics, Compute);
+        const DescriptorAllocation current = heap.Allocate();
+        ASSERT_EQ(current.index, slot.index);
+
+        EXPECT_DEATH({
+            RedirectAssertionOutput();
+            (void)heap.GetGPUHandle(slot);
+        }, "Invalid or stale GPU descriptor allocation");
+    }
+#endif
 }

@@ -17,7 +17,7 @@ set(AGILITY_SDK_ROOT
 )
 
 set(AGILITY_SDK_BIN
-    "${AGILITY_SDK_ROOT}/bin/${arch}"
+    "${AGILITY_SDK_ROOT}/bin/x64"
 )
 
 add_library(FS_AGILITY_SDK INTERFACE)

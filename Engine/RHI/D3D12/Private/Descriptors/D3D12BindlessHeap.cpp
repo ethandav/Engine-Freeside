@@ -17,7 +17,7 @@ namespace FS::RHI::D3D12
             return E_INVALIDARG;
         }
 
-        if(capacity <= 0)
+        if(capacity == 0)
         {
             return E_INVALIDARG;
         }
@@ -74,8 +74,10 @@ namespace FS::RHI::D3D12
     D3D12_CPU_DESCRIPTOR_HANDLE BindlessHeap::GetCPUHandle(DescriptorAllocation allocation) const
     {
 #if defined(_DEBUG)
-        std::scoped_lock(m_mutex);
-        assert(IsAllocationValidLocked(allocation) && "Invalid or stale CPU descriptor allocation");
+        {
+            std::scoped_lock lock(m_mutex);
+            assert(IsAllocationValidLocked(allocation) && "Invalid or stale CPU descriptor allocation");
+        }
 #endif
         D3D12_CPU_DESCRIPTOR_HANDLE handle = m_cpuStart;
         handle.ptr += static_cast<SIZE_T>(allocation.index) * m_descriptorSize;
@@ -86,8 +88,10 @@ namespace FS::RHI::D3D12
     D3D12_GPU_DESCRIPTOR_HANDLE BindlessHeap::GetGPUHandle(DescriptorAllocation allocation) const
     {
 #if defined(_DEBUG)
-        std::scoped_lock(m_mutex);
-        assert(IsAllocationValidLocked(allocation) && "Invalid or stale CPU descriptor allocation");
+        {
+            std::scoped_lock lock(m_mutex);
+            assert(IsAllocationValidLocked(allocation) && "Invalid or stale GPU descriptor allocation");
+        }
 #endif
         D3D12_GPU_DESCRIPTOR_HANDLE handle = m_gpuStart;
         handle.ptr += static_cast<UINT64>(allocation.index) * m_descriptorSize;
