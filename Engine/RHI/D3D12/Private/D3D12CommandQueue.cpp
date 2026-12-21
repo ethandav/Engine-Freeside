@@ -5,6 +5,11 @@ namespace FS::RHI::D3D12
 {
     HRESULT CommandQueue::Initialize(ID3D12Device* device, D3D12_COMMAND_LIST_TYPE listType)
     {
+        if(m_queue != nullptr)
+        {
+            return E_UNEXPECTED;
+        }
+
         D3D12_COMMAND_QUEUE_DESC queueDesc = {};
         queueDesc.Type = listType;
         FS_RETURN_IF_FAILED(device->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&m_queue)));

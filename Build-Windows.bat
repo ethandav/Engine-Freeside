@@ -22,7 +22,7 @@ if /i "%~1"=="-Skip-Tests" (
     set "enableTests=-DBUILD_TESTING=OFF"
     goto next
 )
-echo Usage: Build.bat [Debug^|Release^|RelWithDebInfo^|MinSizeRel] [-Rebuild] [-Test]
+echo Usage: Build.bat [Debug^|Release^|RelWithDebInfo^|MinSizeRel] [-Rebuild] [-Skip-Tests]
 set "rc=2"
 goto done
 :configArg
@@ -38,7 +38,7 @@ if errorlevel 1 goto failed
 echo Building Freeside (%config%)...
 cmake --build build --config %config% --parallel %clean%
 if errorlevel 1 goto failed
-if not defined tests goto success
+if "%tests%"=="0" goto success
 ctest --test-dir build -C %config% --output-on-failure --no-tests=error
 if errorlevel 1 goto failed
 :success

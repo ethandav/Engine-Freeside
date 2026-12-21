@@ -3,6 +3,9 @@ file(GLOB_RECURSE RHI_D3D12_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/Private/*.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/Private/*.cpp")
 
+
+list(FILTER RHI_D3D12_SOURCES EXCLUDE REGEX "D3D12Agility\\.cpp$")
+
 add_library(RHI_D3D12 STATIC ${RHI_D3D12_SOURCES})
 
 target_include_directories(RHI_D3D12

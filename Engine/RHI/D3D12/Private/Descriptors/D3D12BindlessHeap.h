@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include <wrl/client.h>
 #include <vector>
-#include <Mutex>
+#include <mutex>
 
 namespace FS::RHI::D3D12
 {
@@ -20,14 +20,17 @@ namespace FS::RHI::D3D12
         BindlessHeap& operator=(const BindlessHeap&) = delete;
         HRESULT Initialize(ID3D12Device10* device, uint32_t capacity);
         [[nodiscard]] DescriptorAllocation Allocate();
-        D3D12_CPU_DESCRIPTOR_HANDLE GetCPUHandle(uint32_t index) const;
-        D3D12_GPU_DESCRIPTOR_HANDLE GetGPUHandle(uint32_t index) const;
+        [[nodiscard]] bool IsAllocationValidLocked(DescriptorAllocation allocation) const noexcept;
+        D3D12_CPU_DESCRIPTOR_HANDLE GetCPUHandle(DescriptorAllocation allocation) const;
+        D3D12_GPU_DESCRIPTOR_HANDLE GetGPUHandle(DescriptorAllocation allocation) const;
         void Retire(DescriptorAllocation allocation, uint64_t graphicsFence, uint64_t computeFence);
-        void CollectGarbage(uint64_t completeGraphicsFence, uint64_t completedComputeFence);
+        void CollectGarbage(uint64_t completedGraphicsFence, uint64_t completedComputeFence);
         ID3D12DescriptorHeap* GetNativeHeap() const
         {
             return m_heap.Get();
         }
+    private:
+        void ReclaimSlot(uint32_t index);
     private:
         enum class SlotState : uint8_t
         {

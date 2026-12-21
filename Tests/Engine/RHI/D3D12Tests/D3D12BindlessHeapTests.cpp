@@ -18,6 +18,7 @@ namespace
 
         FS::RHI::D3D12::BindlessHeap heap;
         DescriptorAllocation slot{};
+        std::array<DescriptorAllocation, Capacity> slots{};
 
         void SetUp() override
         {
@@ -30,11 +31,23 @@ namespace
         {
             for (uint32_t i = 0; i < Capacity; ++i)
             {
-                slot = heap.Allocate();
-                ASSERT_TRUE(slot.IsValid()) << "Allocation " << i;
-                ASSERT_LT(slot.index, Capacity);
+                slots[i] = heap.Allocate();
+                ASSERT_TRUE(slots[i].IsValid()) << "Allocation " << i;
+                ASSERT_LT(slots[i].index, Capacity);
             }
+
+            slot = slots.back();
+
             ASSERT_FALSE(heap.Allocate().IsValid());
+        }
+
+        void ExpectRecycled(const DescriptorAllocation& original)
+        {
+            const DescriptorAllocation recycled = heap.Allocate();
+
+            ASSERT_TRUE(recycled.IsValid());
+            EXPECT_EQ(recycled.index, original.index);
+            EXPECT_EQ(recycled.generation, original.generation + 1u);
         }
     };
 
@@ -181,5 +194,196 @@ namespace
         ASSERT_TRUE(next.IsValid());
         EXPECT_EQ(next.index, current.index);
         EXPECT_EQ(next.generation, current.generation + 1u);
+    }
+
+    TEST_F(BindlessHeapTests, BothIncompleteFencesBlockReuse)
+    {
+        ASSERT_NO_FATAL_FAILURE(FillHeap());
+
+        heap.Retire(slot, Graphics, Compute);
+        heap.CollectGarbage(Graphics - 1, Compute - 1);
+
+        ASSERT_FALSE(heap.Allocate().IsValid());
+
+        heap.CollectGarbage(Graphics, Compute);
+
+        ASSERT_NO_FATAL_FAILURE(ExpectRecycled(slot));
+        EXPECT_FALSE(heap.Allocate().IsValid());
+    }
+
+    TEST_F(BindlessHeapTests, EmptyPendingReleasesHaveNoEffect)
+    {
+        heap.CollectGarbage(0, 0);
+        heap.CollectGarbage(Graphics, Compute);
+
+        ASSERT_NO_FATAL_FAILURE(FillHeap());
+
+        heap.CollectGarbage(Graphics + 1, Compute + 1);
+
+        EXPECT_FALSE(heap.Allocate().IsValid());
+    }
+
+    TEST_F(BindlessHeapTests, ZeroFenceValuesAllowImmediateCollection)
+    {
+        ASSERT_NO_FATAL_FAILURE(FillHeap());
+
+        heap.Retire(slot, 0, 0);
+        heap.CollectGarbage(0, 0);
+
+        ASSERT_NO_FATAL_FAILURE(ExpectRecycled(slot));
+        EXPECT_FALSE(heap.Allocate().IsValid());
+    }
+
+    TEST_F(BindlessHeapTests, OutOfOrderCompletionReclaimsReadySlot)
+    {
+        ASSERT_NO_FATAL_FAILURE(FillHeap());
+
+        heap.Retire(slots[0], Graphics + 1, Compute);
+        heap.Retire(slots[1], Graphics, Compute);
+
+        heap.CollectGarbage(Graphics, Compute);
+
+        ASSERT_NO_FATAL_FAILURE(ExpectRecycled(slots[1]));
+        ASSERT_FALSE(heap.Allocate().IsValid());
+
+        heap.CollectGarbage(Graphics + 1, Compute);
+
+        ASSERT_NO_FATAL_FAILURE(ExpectRecycled(slots[0]));
+        EXPECT_FALSE(heap.Allocate().IsValid());
+    }
+
+    TEST_F(BindlessHeapTests, AllPendingReleasesReclaimedInSingleCollection)
+    {
+        ASSERT_NO_FATAL_FAILURE(FillHeap());
+
+        for (const DescriptorAllocation& allocation : slots)
+        {
+            heap.Retire(allocation, Graphics, Compute);
+        }
+
+        heap.CollectGarbage(Graphics, Compute);
+
+        std::array<bool, Capacity> seen{};
+        std::array<uint32_t, Capacity> generations{};
+
+        for (const DescriptorAllocation& allocation : slots)
+        {
+            generations[allocation.index] = allocation.generation;
+        }
+
+        for (uint32_t i = 0; i < Capacity; ++i)
+        {
+            const DescriptorAllocation recycled = heap.Allocate();
+
+            ASSERT_TRUE(recycled.IsValid()) << "Allocation " << i;
+            ASSERT_LT(recycled.index, Capacity);
+
+            EXPECT_FALSE(seen[recycled.index])
+                << "Duplicate index " << recycled.index;
+
+            EXPECT_EQ(recycled.generation,
+                    generations[recycled.index] + 1u);
+
+            seen[recycled.index] = true;
+        }
+
+        EXPECT_FALSE(heap.Allocate().IsValid());
+    }
+
+    TEST_F(BindlessHeapTests, MixedFenceCompletionReclaimsOnlyReadySlots)
+    {
+        ASSERT_NO_FATAL_FAILURE(FillHeap());
+
+        heap.Retire(slots[0], Graphics,     Compute);
+        heap.Retire(slots[1], Graphics + 1, Compute);
+        heap.Retire(slots[2], Graphics,     Compute + 1);
+        heap.Retire(slots[3], Graphics,     Compute);
+
+        heap.CollectGarbage(Graphics, Compute);
+
+        const DescriptorAllocation first = heap.Allocate();
+        const DescriptorAllocation second = heap.Allocate();
+
+        ASSERT_TRUE(first.IsValid());
+        ASSERT_TRUE(second.IsValid());
+
+        EXPECT_NE(first.index, second.index);
+
+        EXPECT_TRUE(
+            first.index == slots[0].index ||
+            first.index == slots[3].index);
+
+        EXPECT_TRUE(
+            second.index == slots[0].index ||
+            second.index == slots[3].index);
+
+        ASSERT_FALSE(heap.Allocate().IsValid());
+
+        // Graphics catches up.
+        heap.CollectGarbage(Graphics + 1, Compute);
+
+        ASSERT_NO_FATAL_FAILURE(ExpectRecycled(slots[1]));
+        ASSERT_FALSE(heap.Allocate().IsValid());
+
+        // Compute catches up.
+        heap.CollectGarbage(Graphics + 1, Compute + 1);
+
+        ASSERT_NO_FATAL_FAILURE(ExpectRecycled(slots[2]));
+        EXPECT_FALSE(heap.Allocate().IsValid());
+    }
+
+    TEST_F(BindlessHeapTests, RepeatedRecyclingIncrementsGenerationExactlyOnce)
+    {
+        ASSERT_NO_FATAL_FAILURE(FillHeap());
+
+        constexpr uint32_t Cycles = 100;
+
+        DescriptorAllocation current = slot;
+
+        for (uint32_t i = 0; i < Cycles; ++i)
+        {
+            SCOPED_TRACE(i);
+
+            const uint64_t graphicsFence = Graphics + i;
+            const uint64_t computeFence = Compute + i;
+
+            heap.Retire(current, graphicsFence, computeFence);
+
+            heap.CollectGarbage(graphicsFence - 1, computeFence);
+            ASSERT_FALSE(heap.Allocate().IsValid());
+
+            heap.CollectGarbage(graphicsFence, computeFence);
+            heap.CollectGarbage(graphicsFence, computeFence);
+
+            const DescriptorAllocation recycled = heap.Allocate();
+
+            ASSERT_TRUE(recycled.IsValid());
+            ASSERT_EQ(recycled.index, current.index);
+            ASSERT_EQ(recycled.generation, current.generation + 1u);
+
+            ASSERT_FALSE(heap.Allocate().IsValid());
+
+            current = recycled;
+        }
+
+        EXPECT_EQ(current.generation, slot.generation + Cycles);
+    }
+
+    TEST_F(BindlessHeapTests, ReinitializationIsRejected)
+    {
+        ASSERT_NO_FATAL_FAILURE(FillHeap());
+
+        ID3D12DescriptorHeap* originalHeap = heap.GetNativeHeap();
+
+        EXPECT_TRUE(FAILED(heap.Initialize(m_device.Get(), Capacity)));
+
+        EXPECT_EQ(heap.GetNativeHeap(), originalHeap);
+        EXPECT_FALSE(heap.Allocate().IsValid());
+
+        heap.Retire(slot, Graphics, Compute);
+        heap.CollectGarbage(Graphics, Compute);
+
+        ASSERT_NO_FATAL_FAILURE(ExpectRecycled(slot));
+        EXPECT_FALSE(heap.Allocate().IsValid());
     }
 }
