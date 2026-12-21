@@ -59,11 +59,7 @@ namespace FS::RHI::D3D12
         m_freeList.pop_back();
         assert(m_states[index] == SlotState::Free);
         m_states[index] = SlotState::Allocated;
-        return DescriptorAllocation{
-            index,
-            m_generations[index],
-            D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV
-        };
+        return DescriptorAllocation{index, m_generations[index], D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV};
     }
 
     bool BindlessHeap::IsAllocationValidLocked(DescriptorAllocation allocation) const noexcept

@@ -29,7 +29,6 @@ namespace FS::RHI::D3D12
             return m_heap.Get();
         }
     private:
-        // Caller must hold m_mutex.
         [[nodiscard]] bool IsAllocationValidLocked(DescriptorAllocation allocation) const noexcept;
         void ReclaimSlot(uint32_t index);
     private:
