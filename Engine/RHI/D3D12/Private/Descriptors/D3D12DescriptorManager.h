@@ -1,6 +1,6 @@
 #pragma once
 
-namespace RHID3D12
+namespace FS::RHI::D3D12
 {
     class DescriptorManager
     {

@@ -1,7 +1,7 @@
 #include "D3D12Device.h"
 #include "Windows/WindowsError.h"
 
-namespace RHID3D12
+namespace FS::RHI::D3D12
 {
     HRESULT Device::SelectAdapter()
     {

@@ -1,6 +1,6 @@
 #pragma once
 
-namespace RHI
+namespace FS::RHI
 {
 	class IDevice
 	{

@@ -3,6 +3,6 @@
 
 TEST(RHID3D12Tests, CreateDeviceThroughRHI)
 {
-	auto device = RHID3D12::CreateDevice();
+	auto device = FS::RHI::D3D12::CreateDevice();
 	ASSERT_NE(device, nullptr);
 }

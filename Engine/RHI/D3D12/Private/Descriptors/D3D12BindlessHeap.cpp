@@ -3,7 +3,7 @@
 
 #include <cassert>
 
-namespace RHID3D12
+namespace FS::RHI::D3D12
 {
     HRESULT BindlessHeap::Initialize(ID3D12Device10* device, uint32_t capacity)
     {

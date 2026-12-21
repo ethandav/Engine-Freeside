@@ -3,7 +3,7 @@
 
 #include <cstdio>
 
-namespace RHID3D12
+namespace FS::RHI::D3D12
 {
 	std::unique_ptr<RHI::IDevice> CreateDevice()
 	{

@@ -1,7 +1,7 @@
 #include "D3D12CommandQueue.h"
 #include "Windows/WindowsError.h"
 
-namespace RHID3D12
+namespace FS::RHI::D3D12
 {
     HRESULT CommandQueue::Initialize(ID3D12Device* device, D3D12_COMMAND_LIST_TYPE listType)
     {

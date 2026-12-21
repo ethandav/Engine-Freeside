@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <d3d12.h>
 
-namespace RHID3D12
+namespace FS::RHI::D3D12
 {
     struct DescriptorAllocation
     {

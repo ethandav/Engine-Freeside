@@ -9,7 +9,7 @@
 
 #include "D3D12CommandQueue.h"
 
-namespace RHID3D12
+namespace FS::RHI::D3D12
 {
 	class Device final : public RHI::IDevice
 	{

@@ -7,7 +7,7 @@
 
 namespace
 {
-    using RHID3D12::DescriptorAllocation;
+    using FS::RHI::D3D12::DescriptorAllocation;
 
     class BindlessHeapTests : public D3D12TestFixture
     {
@@ -16,7 +16,7 @@ namespace
         static constexpr uint64_t Graphics = 17;
         static constexpr uint64_t Compute = 43;
 
-        RHID3D12::BindlessHeap heap;
+        FS::RHI::D3D12::BindlessHeap heap;
         DescriptorAllocation slot{};
 
         void SetUp() override

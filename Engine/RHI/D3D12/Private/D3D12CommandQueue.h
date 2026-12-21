@@ -6,7 +6,7 @@
 #include <d3d12.h>
 #include <stdint.h>
 
-namespace RHID3D12
+namespace FS::RHI::D3D12
 {
 	class CommandQueue
 	{
