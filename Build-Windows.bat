@@ -5,6 +5,7 @@ set "clean="
 set "tests=1"
 set "enableTests=-DBUILD_TESTING=ON"
 set "waitAtEnd="
+set "testFilter=.*"
 if "%~1"=="" set "waitAtEnd=1"
 pushd "%~dp0" || exit /b 1
 :parse
@@ -22,7 +23,13 @@ if /i "%~1"=="-Skip-Tests" (
     set "enableTests=-DBUILD_TESTING=OFF"
     goto next
 )
-echo Usage: Build.bat [Debug^|Release^|RelWithDebInfo^|MinSizeRel] [-Rebuild] [-Skip-Tests]
+if /i "%~1"=="-Test-Suite" (
+    if "%~2"=="" goto usage
+    set "testFilter=^%~2[.]"
+    shift
+    goto next
+)
+echo Usage: Build.bat [Debug^|Release^|RelWithDebInfo^|MinSizeRel] [-Rebuild] [-Skip-Tests] [-TestSuite SuiteName]
 set "rc=2"
 goto done
 :configArg
@@ -39,15 +46,18 @@ echo Building Freeside (%config%)...
 cmake --build build --config %config% --parallel %clean%
 if errorlevel 1 goto failed
 if "%tests%"=="0" goto success
-ctest --test-dir build -C %config% --output-on-failure --no-tests=error
+ctest --test-dir build -C %config% --output-on-failure --no-tests=error -R "%testFilter%"
 if errorlevel 1 goto failed
+
 :success
 echo Freeside %config% completed successfully.
 set "rc=0"
 goto done
+
 :failed
 set "rc=%errorlevel%"
 echo Build or test step failed with exit code %rc%.
+
 :done
 popd
 if defined waitAtEnd pause

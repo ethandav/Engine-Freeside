@@ -18,7 +18,7 @@ namespace FS::RHI::D3D12
 		Device(const Device&) = delete;
 		Device& operator=(const Device&) = delete;
 
-		static constexpr D3D_FEATURE_LEVEL featureLevel = D3D_FEATURE_LEVEL_12_0;
+		static constexpr D3D_FEATURE_LEVEL featureLevel = D3D_FEATURE_LEVEL_12_2;
 	private:
 		friend std::unique_ptr<RHI::IDevice> CreateDevice();
 		Device() = default;

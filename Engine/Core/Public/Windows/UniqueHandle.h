@@ -1,3 +1,9 @@
+// Owns a Windows HANDLE that must be released with CloseHandle.
+// Ownership is exclusive and transferable through move operations.
+// Borrowed handles and pseudo-handles must never be adopted.
+// An empty UniqueHandle always contains nullptr.
+// An owning UniqueHandle contains a handle that the caller has transferred to it for eventual cleanup through CloseHandle.
+
 #pragma once
 
 #include <Windows.h>
@@ -9,7 +15,7 @@ namespace FS::Windows
 	{
 	public:
 		UniqueHandle() noexcept = default;
-		explicit UniqueHandle(HANDLE handle) noexcept : m_handle(handle) {}
+		explicit UniqueHandle(HANDLE handle) noexcept : m_handle(Normalize(handle)) {}
 		~UniqueHandle() noexcept
 		{
 			Reset();
@@ -26,16 +32,14 @@ namespace FS::Windows
 			return *this;
 		}
 
-		[[nodiscard]]
-		HANDLE Get() const noexcept
+		[[nodiscard]] HANDLE Get() const noexcept
 		{
 			return m_handle;
 		}
 
-		[[nodiscard]]
-		bool IsValid() const noexcept
+		[[nodiscard]] bool IsValid() const noexcept
 		{
-			return m_handle != nullptr && m_handle != INVALID_HANDLE_VALUE;
+			return m_handle != nullptr;
 		}
 
 		explicit operator bool() const noexcept
@@ -43,8 +47,7 @@ namespace FS::Windows
 			return IsValid();
 		}
 
-		[[nodiscard]]
-		HANDLE Release() noexcept
+		[[nodiscard]] HANDLE Release() noexcept
 		{
 			return std::exchange(m_handle, nullptr);
 		}
@@ -58,10 +61,17 @@ namespace FS::Windows
 
 			if (IsValid())
 			{
+				const DWORD lastError = GetLastError();
 				CloseHandle(m_handle);
+				SetLastError(lastError);
 			}
 
-			m_handle = handle;
+			m_handle = Normalize(handle);
+		}
+	private:
+		static HANDLE Normalize(HANDLE handle) noexcept
+		{
+			return handle == INVALID_HANDLE_VALUE ? nullptr : handle;
 		}
 	private:
 		HANDLE m_handle = nullptr;

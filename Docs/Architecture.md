@@ -882,7 +882,7 @@ Every milestone produces **final-architecture components** with tests. Exit crit
 | D5 | Namespaces `FS::...` | Decided |
 | D6 | No exceptions; error policy per §7.3 | Decided |
 | D7 | D3D12 first via Agility SDK; Vulkan later | Decided |
-| D8 | **Minimum feature level 12_2 (DirectX 12 Ultimate)** | **Proposed** (replaces the earlier 12_0 suggestion) |
+| D8 | **Minimum feature level 12_2 (DirectX 12 Ultimate)** | Decided |
 | D9 | Bindless with SM 6.6 heap indexing and one global root signature | Decided |
 | D10 | Typed generational handles for resources; virtual interfaces for device, command list and swapchain | Decided |
 | D11 | Explicit enhanced barriers in the RHI; state tracking only in the render graph | Decided |
@@ -903,20 +903,3 @@ Every milestone produces **final-architecture components** with tests. Exit crit
 | D26 | CPU profiler: Tracy vs. in-house | **Open** (decide in M0) |
 
 ---
-
-## 24. Appendix: current code vs. target
-
-Status as of the last review (2026-12-18):
-
-| Area | Current | Target | Milestone |
-|---|---|---|---|
-| Namespaces | `RHI`, `RHID3D12`, `FSLogging`, `FS::Windows` | `FS`, `FS::RHI`, `FS::RHI::D3D12`, ... | M0 |
-| Header paths | Flat (`RHI.h`, `RHID3D12.h`, `Logging.h`) | `Public/<Module>/...` | M0 |
-| CMake | Ninja presets (x64/x86, Debug/Release); directory-wide defines; outputs in source tree; no test discovery | §4 | M0 |
-| Core | Logging stub, `UniqueHandle`, `FS_RETURN_IF_FAILED` | §7 | M0 |
-| RHI interface | `IDevice` with destructor only | §8 | M1 |
-| D3D12 device | Factory with private construction; factory, adapter, device at 12_0; three queues with fence and event | §9.2 sequence: Agility, debug layer, capability gate at 12_2, info queue | M1 |
-| Queue description | Uninitialized struct (bug at last review) | Zero-initialized | Immediate |
-| Tests | One device-creation test (public API) | §19 RHI suite on hardware + WARP | M1 |
-
-The existing factory pattern, private-constructor device, HRESULT-internal error style and RAII handle wrapper all carry forward unchanged into M1.

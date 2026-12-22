@@ -37,4 +37,9 @@ namespace FS::RHI::D3D12
 
         return S_OK;
     }
+
+    HRESULT CommandQueue::Signal(uint64_t& outFenceValue)
+    {
+        return S_OK;
+    }
 }
