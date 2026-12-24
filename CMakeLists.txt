@@ -8,6 +8,7 @@ list(APPEND CMAKE_MODULE_PATH
 
 include(BuildConfigurations)
 include(CompilerOptions)
+include(Modules)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

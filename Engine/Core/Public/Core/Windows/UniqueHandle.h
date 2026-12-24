@@ -7,7 +7,6 @@
 #pragma once
 
 #include <Windows.h>
-#include <utility>
 
 namespace FS::Windows
 {
@@ -32,47 +31,20 @@ namespace FS::Windows
 			return *this;
 		}
 
-		[[nodiscard]] HANDLE Get() const noexcept
-		{
-			return m_handle;
-		}
+		[[nodiscard]] HANDLE Get() const noexcept;
 
-		[[nodiscard]] bool IsValid() const noexcept
-		{
-			return m_handle != nullptr;
-		}
+		[[nodiscard]] bool IsValid() const noexcept;
 
 		explicit operator bool() const noexcept
 		{
 			return IsValid();
 		}
 
-		[[nodiscard]] HANDLE Release() noexcept
-		{
-			return std::exchange(m_handle, nullptr);
-		}
+		[[nodiscard]] HANDLE Release() noexcept;
 
-		void Reset(HANDLE handle = nullptr) noexcept
-		{
-			if (m_handle == handle)
-			{
-				return;
-			}
-
-			if (IsValid())
-			{
-				const DWORD lastError = GetLastError();
-				CloseHandle(m_handle);
-				SetLastError(lastError);
-			}
-
-			m_handle = Normalize(handle);
-		}
+		void Reset(HANDLE handle = nullptr) noexcept;
 	private:
-		static HANDLE Normalize(HANDLE handle) noexcept
-		{
-			return handle == INVALID_HANDLE_VALUE ? nullptr : handle;
-		}
+		static HANDLE Normalize(HANDLE handle) noexcept;
 	private:
 		HANDLE m_handle = nullptr;
 	};

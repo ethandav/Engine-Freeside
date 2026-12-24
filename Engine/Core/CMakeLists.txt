@@ -1,11 +1,11 @@
-file(GLOB_RECURSE FS_CORE_SOURCES CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/Public/*.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Private/*.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Private/*.cpp")
+fs_add_module(FS_CORE)
 
-add_library(FS_CORE STATIC ${FS_CORE_SOURCES})
-
-fs_apply_compiler_options(FS_CORE)
+target_sources(FS_CORE PRIVATE
+    Public/Core/BuildConfig.h
+    Public/Core/Windows/UniqueHandle.h
+    Private/Windows/UniqueHandle.cpp
+    Public/Core/Windows/WindowsError.h
+)
 
 target_compile_definitions(FS_CORE PUBLIC
     FS_BUILD_DEBUG=$<CONFIG:Debug>
@@ -14,13 +14,13 @@ target_compile_definitions(FS_CORE PUBLIC
     FS_BUILD_SHIPPING=$<CONFIG:Shipping>
 )
 
-target_include_directories(FS_CORE
-    PUBLIC  "${CMAKE_CURRENT_SOURCE_DIR}/Public"
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/Private")
-
 if(WIN32)
     target_compile_definitions(FS_CORE PUBLIC
         WIN32_LEAN_AND_MEAN
         NOMINMAX
+        UNICODE
+        _UNICODE
     )
 endif()
+
+fs_group_sources(FS_CORE)

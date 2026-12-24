@@ -1,18 +1,17 @@
-file(GLOB_RECURSE RHI_D3D12_SOURCES CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/Public/*.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Private/*.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Private/*.cpp")
+fs_add_module(RHI_D3D12)
+fs_group_sources(RHI_D3D12)
 
-
-list(FILTER RHI_D3D12_SOURCES EXCLUDE REGEX "D3D12Agility\\.cpp$")
-
-add_library(RHI_D3D12 STATIC ${RHI_D3D12_SOURCES})
-
-fs_apply_compiler_options(RHI_D3D12)
-
-target_include_directories(RHI_D3D12
-    PUBLIC  "${CMAKE_CURRENT_SOURCE_DIR}/Public"
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/Private")
+target_sources(RHI_D3D12 PRIVATE
+    Private/RHID3D12.cpp
+    Private/D3D12Device.h
+    Private/D3D12Device.cpp
+    Private/D3D12CommandQueue.h
+    Private/D3D12CommandQueue.cpp
+    Private/Descriptors/D3D12BindlessHeap.h
+    Private/Descriptors/D3D12BindlessHeap.cpp
+    Private/Descriptors/D3D12DescriptorManager.h
+    Private/Descriptors/D3D12DescriptorManager.cpp
+)
 
 target_link_libraries(RHI_D3D12
     PUBLIC
