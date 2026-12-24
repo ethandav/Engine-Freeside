@@ -1,0 +1,36 @@
+#include "Core/BuildConfig.h"
+
+static_assert(
+    __cplusplus >= 202002L,
+    "Freeside requires C++20 or newer."
+);
+
+#if FS_BUILD_DEBUG
+
+static_assert(FS_ENABLE_ASSERTS);
+static_assert(FS_ENABLE_DEV_TOOLS);
+static_assert(FS_ENABLE_PROFILING);
+static_assert(FS_ENABLE_GPU_VALIDATION);
+
+#elif FS_BUILD_DEVELOPMENT
+
+static_assert(FS_ENABLE_ASSERTS);
+static_assert(FS_ENABLE_DEV_TOOLS);
+static_assert(FS_ENABLE_PROFILING);
+static_assert(FS_ENABLE_GPU_VALIDATION);
+
+#elif FS_BUILD_PROFILE
+
+static_assert(!FS_ENABLE_ASSERTS);
+static_assert(!FS_ENABLE_DEV_TOOLS);
+static_assert(FS_ENABLE_PROFILING);
+static_assert(FS_ENABLE_GPU_VALIDATION);
+
+#elif FS_BUILD_SHIPPING
+
+static_assert(!FS_ENABLE_ASSERTS);
+static_assert(!FS_ENABLE_DEV_TOOLS);
+static_assert(!FS_ENABLE_PROFILING);
+static_assert(!FS_ENABLE_GPU_VALIDATION);
+
+#endif

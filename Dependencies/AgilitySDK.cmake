@@ -7,17 +7,13 @@ FetchContent_Declare(
     agilitysdk
     URL https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/${AGILITY_SDK_VERSION}
     DOWNLOAD_NAME agilitysdk.zip
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    DOWNLOAD_EXTRACT_TIMESTAMP FALSE
 )
 
 FetchContent_MakeAvailable(agilitysdk)
 
 set(AGILITY_SDK_ROOT
     "${agilitysdk_SOURCE_DIR}/build/native"
-)
-
-set(AGILITY_SDK_BIN
-    "${AGILITY_SDK_ROOT}/bin/x64"
 )
 
 add_library(FS_AGILITY_SDK INTERFACE)
@@ -40,11 +36,16 @@ function(fs_enable_agility_sdk TARGET_NAME)
 
     message(STATUS "Agility SDK binaries: ${SDK_BIN}")
 
-    if(NOT EXISTS "${SDK_BIN}/D3D12Core.dll")
-        message(FATAL_ERROR
-            "D3D12Core.dll not found in ${SDK_BIN}"
-        )
-    endif()
+    foreach(DLL_NAME IN ITEMS
+        D3D12Core.dll
+        d3d12SDKLayers.dll
+    )
+        if(NOT EXISTS "${SDK_BIN}/${DLL_NAME}")
+            message(FATAL_ERROR
+                "Missing Agility SDK dependency: ${SDK_BIN}/${DLL_NAME}"
+            )
+        endif()
+    endforeach()
 
     target_link_libraries(${TARGET_NAME} PRIVATE
         FS_AGILITY_SDK

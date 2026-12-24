@@ -11,9 +11,9 @@ pushd "%~dp0" || exit /b 1
 :parse
 if "%~1"=="" goto configure
 if /i "%~1"=="Debug" goto configArg
-if /i "%~1"=="Release" goto configArg
-if /i "%~1"=="RelWithDebInfo" goto configArg
-if /i "%~1"=="MinSizeRel" goto configArg
+if /i "%~1"=="Development" goto configArg
+if /i "%~1"=="Profile" goto configArg
+if /i "%~1"=="Shipping" goto configArg
 if /i "%~1"=="-Rebuild" (
     set "clean=--clean-first"
     goto next
@@ -24,12 +24,11 @@ if /i "%~1"=="-Skip-Tests" (
     goto next
 )
 if /i "%~1"=="-Test-Suite" (
-    if "%~2"=="" goto usage
     set "testFilter=^%~2[.]"
     shift
     goto next
 )
-echo Usage: Build.bat [Debug^|Release^|RelWithDebInfo^|MinSizeRel] [-Rebuild] [-Skip-Tests] [-TestSuite SuiteName]
+echo Usage: Build-Windows.bat [Debug^|Development^|Profile^|Shipping] [-Rebuild] [-Skip-Tests] [-Test-Suite SuiteName]
 set "rc=2"
 goto done
 :configArg
@@ -40,7 +39,7 @@ goto parse
 
 :configure
 echo Configuring Freeside...
-cmake -S . -B build -G "Visual Studio 18 2026" -A x64 %enableTests%
+cmake -S . -B build %enableTests%
 if errorlevel 1 goto failed
 echo Building Freeside (%config%)...
 cmake --build build --config %config% --parallel %clean%

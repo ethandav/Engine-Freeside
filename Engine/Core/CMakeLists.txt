@@ -5,6 +5,15 @@ file(GLOB_RECURSE FS_CORE_SOURCES CONFIGURE_DEPENDS
 
 add_library(FS_CORE STATIC ${FS_CORE_SOURCES})
 
+fs_apply_compiler_options(FS_CORE)
+
+target_compile_definitions(FS_CORE PUBLIC
+    FS_BUILD_DEBUG=$<CONFIG:Debug>
+    FS_BUILD_DEVELOPMENT=$<CONFIG:Development>
+    FS_BUILD_PROFILE=$<CONFIG:Profile>
+    FS_BUILD_SHIPPING=$<CONFIG:Shipping>
+)
+
 target_include_directories(FS_CORE
     PUBLIC  "${CMAKE_CURRENT_SOURCE_DIR}/Public"
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/Private")
