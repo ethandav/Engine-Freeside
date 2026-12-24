@@ -15,33 +15,15 @@ namespace FS::Windows
 	public:
 		UniqueHandle() noexcept = default;
 		explicit UniqueHandle(HANDLE handle) noexcept : m_handle(Normalize(handle)) {}
-		~UniqueHandle() noexcept
-		{
-			Reset();
-		}
+		~UniqueHandle() noexcept;
 		UniqueHandle(const UniqueHandle&) = delete;
 		UniqueHandle& operator=(const UniqueHandle&) = delete;
 		UniqueHandle(UniqueHandle&& other) noexcept : m_handle(other.Release()) {}
-		UniqueHandle& operator=(UniqueHandle&& other) noexcept
-		{
-			if (this != &other)
-			{
-				Reset(other.Release());
-			}
-			return *this;
-		}
-
+		UniqueHandle& operator=(UniqueHandle&& other) noexcept;
 		[[nodiscard]] HANDLE Get() const noexcept;
-
 		[[nodiscard]] bool IsValid() const noexcept;
-
-		explicit operator bool() const noexcept
-		{
-			return IsValid();
-		}
-
+		explicit operator bool() const noexcept;
 		[[nodiscard]] HANDLE Release() noexcept;
-
 		void Reset(HANDLE handle = nullptr) noexcept;
 	private:
 		static HANDLE Normalize(HANDLE handle) noexcept;

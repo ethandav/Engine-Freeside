@@ -4,6 +4,20 @@
 
 namespace FS::Windows
 {
+    UniqueHandle::~UniqueHandle() noexcept
+    {
+        Reset();
+    }
+
+    UniqueHandle& UniqueHandle::operator=(UniqueHandle&& other) noexcept
+    {
+        if (this != &other)
+        {
+            Reset(other.Release());
+        }
+        return *this;
+    }
+
     [[nodiscard]] HANDLE UniqueHandle::Get() const noexcept
     {
         return m_handle;
@@ -12,6 +26,11 @@ namespace FS::Windows
     [[nodiscard]] bool UniqueHandle::IsValid() const noexcept
     {
         return m_handle != nullptr;
+    }
+
+    UniqueHandle::operator bool() const noexcept
+    {
+        return IsValid();
     }
 
     [[nodiscard]] HANDLE UniqueHandle::Release() noexcept
