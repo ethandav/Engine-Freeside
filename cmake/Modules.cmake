@@ -16,6 +16,7 @@ function(fs_add_module target)
     )
 
     fs_apply_compiler_options(${target})
+    fs_apply_output_directories(${target})
 
 endfunction()
 
@@ -29,5 +30,36 @@ function(fs_group_sources target)
             FILES ${SOURCES}
         )
     endif()
+
+endfunction()
+
+function(fs_apply_output_directories target)
+
+    set_target_properties(${target} PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY
+            "${CMAKE_BINARY_DIR}/bin/$<CONFIG>"
+
+        ARCHIVE_OUTPUT_DIRECTORY
+            "${CMAKE_BINARY_DIR}/lib/$<CONFIG>"
+
+        LIBRARY_OUTPUT_DIRECTORY
+            "${CMAKE_BINARY_DIR}/lib/$<CONFIG>"
+
+        PDB_OUTPUT_DIRECTORY
+            "${CMAKE_BINARY_DIR}/bin/$<CONFIG>"
+    )
+
+endfunction()
+
+function(fs_add_executable target)
+
+    add_executable(${target} ${ARGN})
+
+    target_compile_features(${target} PRIVATE
+        cxx_std_20
+    )
+
+    fs_apply_compiler_options(${target})
+    fs_apply_output_directories(${target})
 
 endfunction()

@@ -7,4 +7,5 @@ fs_add_test(RHID3D12Tests
     SOURCES
         D3D12Tests.cpp
         D3D12BindlessHeapTests.cpp
+        D3D12TestFixture.h
 )

@@ -1,40 +1,82 @@
 ﻿{
-  "version": 3,
+  "version": 8,
+
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 28,
+    "patch": 0
+  },
+
   "configurePresets": [
     {
       "name": "windows-base",
-      "description": "Target Windows with the Visual Studio development environment.",
       "hidden": true,
-      "generator": "Ninja",
+
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "installDir": "${sourceDir}/out/install/${presetName}",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "cl.exe",
-        "CMAKE_CXX_COMPILER": "cl.exe"
-      },
+
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
         "rhs": "Windows"
+      },
+
+      "cacheVariables": {
+        "BUILD_TESTING": "ON"
       }
     },
+
     {
-      "name": "x64-debug",
-      "displayName": "x64 Debug",
-      "description": "Target Windows (64-bit) with the Visual Studio development environment. (Debug)",
+      "name": "vs2026",
+      "displayName": "Freeside - Visual Studio 2026",
+      "description": "Visual Studio 2026 with MSVC x64",
+
       "inherits": "windows-base",
+
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64"
+    },
+
+    {
+      "name": "ninja-base",
+      "hidden": true,
+
+      "inherits": "windows-base",
+
+      "generator": "Ninja Multi-Config",
+
       "architecture": {
         "value": "x64",
         "strategy": "external"
       },
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
     },
+
     {
-      "name": "x64-release",
-      "displayName": "x64 Release",
-      "description": "Target Windows (64-bit) with the Visual Studio development environment. (RelWithDebInfo)",
-      "inherits": "x64-debug",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+      "name": "ninja-msvc",
+      "displayName": "Freeside - Ninja MSVC",
+      "description": "Ninja Multi-Config with MSVC",
+
+      "inherits": "ninja-base",
+
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "cl.exe"
+      }
+    },
+
+    {
+      "name": "ninja-clangcl",
+      "displayName": "Freeside - Ninja Clang",
+      "description": "Ninja Multi-Config with clang-cl",
+
+      "inherits": "ninja-base",
+
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang-cl.exe"
+      }
     }
   ]
 }

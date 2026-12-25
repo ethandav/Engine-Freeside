@@ -57,11 +57,9 @@ if(NOT ARG_SOURCES)
     )
 endif()
 
-add_executable(${target}
+fs_add_executable(${target}
     ${ARG_SOURCES}
 )
-
-fs_apply_compiler_options(${target})
 
 target_link_libraries(${target} PRIVATE
     GTest::gtest_main
