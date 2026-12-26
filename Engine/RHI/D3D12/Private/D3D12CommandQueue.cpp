@@ -41,6 +41,7 @@ namespace FS::RHI::D3D12
     HRESULT CommandQueue::Signal(uint64_t& outFenceValue)
     {
         FS_RETURN_IF_FAILED(m_queue->Signal(m_fence.Get(), outFenceValue));
+        m_nextFenceValue++;
         return S_OK;
     }
 }

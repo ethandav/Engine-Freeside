@@ -63,6 +63,7 @@
       "inherits": "ninja-base",
 
       "cacheVariables": {
+        "CMAKE_C_COMPILER": "cl.exe",
         "CMAKE_CXX_COMPILER": "cl.exe"
       }
     },
@@ -70,12 +71,15 @@
     {
       "name": "ninja-clangcl",
       "displayName": "Freeside - Ninja Clang",
-      "description": "Ninja Multi-Config with clang-cl",
+      "description": "Ninja Multi-Config with clang-cl and LLD",
 
       "inherits": "ninja-base",
 
       "cacheVariables": {
-        "CMAKE_CXX_COMPILER": "clang-cl.exe"
+        "CMAKE_C_COMPILER": "clang-cl.exe",
+        "CMAKE_CXX_COMPILER": "clang-cl.exe",
+        "CMAKE_LINKER_TYPE": "LLD",
+        "CMAKE_AR": "llvm-lib.exe"
       }
     }
   ]

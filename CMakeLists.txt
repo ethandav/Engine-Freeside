@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.28)
 
-project(Freeside LANGUAGES CXX)
+project(Freeside LANGUAGES C CXX)
 
 list(APPEND CMAKE_MODULE_PATH
     "${CMAKE_CURRENT_SOURCE_DIR}/cmake"
