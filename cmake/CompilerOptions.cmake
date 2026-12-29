@@ -39,4 +39,8 @@ function(fs_apply_compiler_options target)
         INTERPROCEDURAL_OPTIMIZATION_SHIPPING    ON
     )
 
+    if(FS_ENABLE_ASAN)
+        fs_apply_asan(${target})
+    endif()
+
 endfunction()

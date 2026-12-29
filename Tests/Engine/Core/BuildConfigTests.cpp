@@ -34,3 +34,12 @@ static_assert(!FS_ENABLE_PROFILING);
 static_assert(!FS_ENABLE_GPU_VALIDATION);
 
 #endif
+
+#if defined(FS_ASAN_REQUESTED)
+
+static_assert(
+    FS_ASAN_ENABLED,
+    "AddressSanitizer was requested but is not active."
+);
+
+#endif

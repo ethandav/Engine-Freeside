@@ -27,3 +27,17 @@
 
 #define FS_ENABLE_GPU_VALIDATION \
     (!FS_BUILD_SHIPPING)
+
+#if defined(__has_feature)
+
+    #if __has_feature(address_sanitizer)
+        #define FS_ASAN_ENABLED 1
+    #else
+        #define FS_ASAN_ENABLED 0
+    #endif
+
+#else
+
+    #define FS_ASAN_ENABLED 0
+
+#endif

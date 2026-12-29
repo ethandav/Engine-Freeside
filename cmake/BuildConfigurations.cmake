@@ -21,6 +21,10 @@ set(FS_CONFIGURATIONS
     Shipping
 )
 
+if(FS_ENABLE_ASAN)
+    set(FS_CONFIGURATIONS Development)
+endif()
+
 get_property(FS_MULTI_CONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 
 if(FS_MULTI_CONFIG)
@@ -96,4 +100,5 @@ message(STATUS "Debug flags: ${CMAKE_CXX_FLAGS_DEBUG}")
 message(STATUS "Development flags: ${CMAKE_CXX_FLAGS_DEVELOPMENT}")
 message(STATUS "Profile flags: ${CMAKE_CXX_FLAGS_PROFILE}")
 message(STATUS "Shipping flags: ${CMAKE_CXX_FLAGS_SHIPPING}")
+message(STATUS "AddressSanitizer: ${FS_ENABLE_ASAN}")
 message(STATUS "----------------------------------------")

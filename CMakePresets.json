@@ -81,6 +81,18 @@
         "CMAKE_LINKER_TYPE": "LLD",
         "CMAKE_AR": "llvm-lib.exe"
       }
+    },
+
+    {
+      "name": "ninja-clangcl-asan",
+      "displayName": "Freeside - Ninja Clang ASan",
+      "description": "Development build with AddressSanitizer",
+
+      "inherits": "ninja-clangcl",
+
+      "cacheVariables": {
+        "FS_ENABLE_ASAN": "ON"
+      }
     }
   ]
 }

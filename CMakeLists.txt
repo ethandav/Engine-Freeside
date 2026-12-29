@@ -2,12 +2,18 @@ cmake_minimum_required(VERSION 3.28)
 
 project(Freeside LANGUAGES C CXX)
 
+option(FS_ENABLE_ASAN
+    "Enable AddressSanitizer instrumentation"
+    OFF
+)
+
 list(APPEND CMAKE_MODULE_PATH
     "${CMAKE_CURRENT_SOURCE_DIR}/cmake"
 )
 
 include(BuildConfigurations)
 include(CompilerOptions)
+include(Sanitizers)
 include(Modules)
 
 set(CMAKE_CXX_STANDARD 20)

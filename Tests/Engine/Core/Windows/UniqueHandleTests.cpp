@@ -165,3 +165,20 @@ TEST(UniqueHandleTests, MoveAssignmentClosesPreviousHandle)
     ASSERT_TRUE(handle.IsValid());
     EXPECT_NE(error, ERROR_ALREADY_EXISTS);
 }
+
+#if FS_ASAN_ENABLED
+
+TEST(AddressSanitizerTests, DetectHeapBufferOverflow)
+{
+    constexpr size_t count = 8;
+
+    auto values = std::make_unique<int[]>(count);
+
+    volatile size_t index = count;
+
+    values[index] = 42;
+
+    std::printf("%d\n", values[index]);
+}
+
+#endif
