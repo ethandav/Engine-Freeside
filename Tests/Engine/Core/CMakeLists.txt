@@ -4,4 +4,5 @@ fs_add_test(EngineCoreTests
     SOURCES
         Windows/UniqueHandleTests.cpp
         BuildConfigTests.cpp
+        LoggingTests.cpp
 )

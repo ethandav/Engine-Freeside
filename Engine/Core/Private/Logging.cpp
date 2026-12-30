@@ -1,9 +1,5 @@
-#include "Logging.h"
+#include "Core/Logging.h"
 
-namespace FSLogging
+namespace FS::Log
 {
-	void FSLog()
-	{
-
-	}
 }

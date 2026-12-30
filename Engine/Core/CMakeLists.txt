@@ -5,6 +5,8 @@ target_sources(FS_CORE PRIVATE
     Public/Core/Windows/UniqueHandle.h
     Private/Windows/UniqueHandle.cpp
     Public/Core/Windows/WindowsError.h
+    Public/Core/Logging.h
+    Private/Logging.cpp
 )
 
 target_compile_definitions(FS_CORE PUBLIC
