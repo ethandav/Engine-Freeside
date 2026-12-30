@@ -2,8 +2,8 @@
   "version": 8,
 
   "cmakeMinimumRequired": {
-    "major": 3,
-    "minor": 28,
+    "major": 4,
+    "minor": 2,
     "patch": 0
   },
 
@@ -22,7 +22,8 @@
       },
 
       "cacheVariables": {
-        "BUILD_TESTING": "ON"
+        "BUILD_TESTING": "ON",
+        "FS_ENABLE_ASAN": "OFF"
       }
     },
 
@@ -94,5 +95,26 @@
         "FS_ENABLE_ASAN": "ON"
       }
     }
+  ],
+
+  "buildPresets": [
+    { "name": "vs2026", "configurePreset": "vs2026", "configuration": "Development" },
+    { "name": "ninja-msvc", "configurePreset": "ninja-msvc", "configuration": "Development" },
+    { "name": "ninja-clangcl", "configurePreset": "ninja-clangcl", "configuration": "Development" },
+    { "name": "ninja-clangcl-asan", "configurePreset": "ninja-clangcl-asan", "configuration": "Development" }
+  ],
+
+  "testPresets": [
+    {
+      "name": "tests-base",
+      "hidden": true,
+      "configuration": "Development",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
+    },
+    { "name": "vs2026", "configurePreset": "vs2026", "inherits": "tests-base" },
+    { "name": "ninja-msvc", "configurePreset": "ninja-msvc", "inherits": "tests-base" },
+    { "name": "ninja-clangcl", "configurePreset": "ninja-clangcl", "inherits": "tests-base" },
+    { "name": "ninja-clangcl-asan", "configurePreset": "ninja-clangcl-asan", "inherits": "tests-base" }
   ]
 }

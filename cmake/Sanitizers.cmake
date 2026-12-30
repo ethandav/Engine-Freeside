@@ -4,24 +4,8 @@ if(NOT FS_ENABLE_ASAN)
     return()
 endif()
 
-if(NOT WIN32)
-    message(FATAL_ERROR
-        "Freeside ASan currently requires Windows."
-    )
-endif()
-
-if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
-   OR NOT CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-
-    message(FATAL_ERROR
-        "Freeside ASan currently requires clang-cl."
-    )
-endif()
-
-if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-    message(FATAL_ERROR
-        "Freeside ASan currently requires a 64-bit target."
-    )
+if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR NOT CMAKE_LINKER_TYPE STREQUAL "LLD")
+    message(FATAL_ERROR "Freeside ASan requires clang-cl and LLD. Use ninja-clangcl-asan.")
 endif()
 
 execute_process(
@@ -100,21 +84,11 @@ target_link_libraries(FS_ASAN INTERFACE
 target_link_options(FS_ASAN INTERFACE
     "/WHOLEARCHIVE:${FS_ASAN_THUNK}"
     "/INCREMENTAL:NO"
+    # Prevent LLD from merging string tails across instrumented global redzones.
+    "/OPT:NOLLDTAILMERGE"
 )
 
-add_custom_target(FS_ASAN_Runtime
-
-    COMMAND ${CMAKE_COMMAND} -E make_directory
-        "${CMAKE_BINARY_DIR}/bin/$<CONFIG>"
-
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${FS_ASAN_DLL}"
-        "${CMAKE_BINARY_DIR}/bin/$<CONFIG>"
-
-    COMMENT "Deploying AddressSanitizer runtime"
-
-    VERBATIM
-)
+fs_add_runtime_files(FS_ASAN_Runtime "${CMAKE_BINARY_DIR}/bin/$<CONFIG>" "${FS_ASAN_DLL}")
 
 target_compile_definitions(FS_ASAN INTERFACE
     FS_ASAN_REQUESTED=1

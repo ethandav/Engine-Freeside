@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 4.2)
 
 project(Freeside LANGUAGES C CXX)
 
@@ -13,6 +13,8 @@ list(APPEND CMAKE_MODULE_PATH
 
 include(BuildConfigurations)
 include(CompilerOptions)
+include(LinkerOptions)
+include(RuntimeFiles)
 include(Sanitizers)
 include(Modules)
 

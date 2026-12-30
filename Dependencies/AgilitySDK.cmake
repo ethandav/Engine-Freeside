@@ -6,72 +6,25 @@ set(AGILITY_SDK_NUMBER 616)
 FetchContent_Declare(
     agilitysdk
     URL https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/${AGILITY_SDK_VERSION}
+    URL_HASH SHA256=3d8f4af714947c8b64b5656f48deb08661d6a5f743d97c63766065bd633ad52e
     DOWNLOAD_NAME agilitysdk.zip
-    DOWNLOAD_EXTRACT_TIMESTAMP FALSE
 )
-
 FetchContent_MakeAvailable(agilitysdk)
 
-set(AGILITY_SDK_ROOT
-    "${agilitysdk_SOURCE_DIR}/build/native"
-)
-
+set(AGILITY_SDK_ROOT "${agilitysdk_SOURCE_DIR}/build/native")
 add_library(FS_AGILITY_SDK INTERFACE)
+target_include_directories(FS_AGILITY_SDK INTERFACE "${AGILITY_SDK_ROOT}/include")
+target_compile_definitions(FS_AGILITY_SDK INTERFACE FS_AGILITY_SDK_VERSION=${AGILITY_SDK_NUMBER})
 
-target_include_directories(FS_AGILITY_SDK INTERFACE
-    "${AGILITY_SDK_ROOT}/include"
+fs_add_runtime_files(FS_Agility_Runtime "${CMAKE_BINARY_DIR}/bin/$<CONFIG>/D3D12"
+    "${AGILITY_SDK_ROOT}/bin/x64/D3D12Core.dll"
+    "${AGILITY_SDK_ROOT}/bin/x64/d3d12SDKLayers.dll"
 )
 
-target_compile_definitions(FS_AGILITY_SDK INTERFACE
-    FS_AGILITY_SDK_VERSION=${AGILITY_SDK_NUMBER}
-)
-
-function(fs_enable_agility_sdk TARGET_NAME)
-
-    FetchContent_GetProperties(agilitysdk
-        SOURCE_DIR SDK_SOURCE_DIR
+function(fs_enable_agility_sdk target)
+    target_link_libraries(${target} PRIVATE FS_AGILITY_SDK)
+    target_sources(${target} PRIVATE
+        "${PROJECT_SOURCE_DIR}/Engine/RHI/D3D12/Private/D3D12Agility.cpp"
     )
-
-    set(SDK_BIN "${SDK_SOURCE_DIR}/build/native/bin/x64")
-
-    message(STATUS "Agility SDK binaries: ${SDK_BIN}")
-
-    foreach(DLL_NAME IN ITEMS
-        D3D12Core.dll
-        d3d12SDKLayers.dll
-    )
-        if(NOT EXISTS "${SDK_BIN}/${DLL_NAME}")
-            message(FATAL_ERROR
-                "Missing Agility SDK dependency: ${SDK_BIN}/${DLL_NAME}"
-            )
-        endif()
-    endforeach()
-
-    target_link_libraries(${TARGET_NAME} PRIVATE
-        FS_AGILITY_SDK
-    )
-
-    target_sources(${TARGET_NAME} PRIVATE
-        "${CMAKE_SOURCE_DIR}/Engine/RHI/D3D12/Private/D3D12Agility.cpp"
-    )
-
-    add_custom_command(
-        TARGET ${TARGET_NAME}
-        POST_BUILD
-
-        COMMAND ${CMAKE_COMMAND} -E make_directory
-            "$<TARGET_FILE_DIR:${TARGET_NAME}>/D3D12"
-
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${SDK_BIN}/D3D12Core.dll"
-            "$<TARGET_FILE_DIR:${TARGET_NAME}>/D3D12"
-
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${SDK_BIN}/d3d12SDKLayers.dll"
-            "$<TARGET_FILE_DIR:${TARGET_NAME}>/D3D12"
-
-        COMMENT "Deploying DirectX 12 Agility SDK"
-        VERBATIM
-    )
-
+    add_dependencies(${target} FS_Agility_Runtime)
 endfunction()

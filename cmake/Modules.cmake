@@ -16,6 +16,9 @@ function(fs_add_module target)
     )
 
     fs_apply_compiler_options(${target})
+    # Engine libraries follow the exception-free policy. Test runners use the
+    # toolchain's normal exception handling for GoogleTest.
+    target_compile_options(${target} PRIVATE /EHs-c-)
     fs_apply_output_directories(${target})
 
 endfunction()
@@ -60,6 +63,7 @@ function(fs_add_executable target)
     )
 
     fs_apply_compiler_options(${target})
+    fs_apply_linker_options(${target})
     fs_apply_output_directories(${target})
 
 endfunction()

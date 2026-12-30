@@ -1,0 +1,50 @@
+name: Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 9 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  warp:
+    if: github.event_name != 'schedule'
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [ninja-msvc, ninja-clangcl]
+        config: [Debug, Development, Shipping]
+        include:
+          - preset: ninja-clangcl-asan
+            config: Development
+    name: ${{ matrix.preset }} / ${{ matrix.config }} / WARP
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build and test
+        shell: cmd
+        run: call Build-Windows.bat ${{ matrix.config }} -Preset ${{ matrix.preset }} -Warp
+      - name: Check debug symbols, runtime files and test discovery
+        run: cmake -DPRESET=${{ matrix.preset }} -DCONFIG=${{ matrix.config }} -P Tests/VerifyWindows.cmake
+
+  # Only scheduled runs on the default branch may use the optional GPU machine.
+  hardware:
+    if: github.event_name == 'schedule' && vars.FS_HARDWARE_RUNNER == 'true'
+    runs-on: [self-hosted, windows, x64, freeside-gpu]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build and test on hardware
+        shell: cmd
+        env:
+          FS_TEST_WARP: '0'
+        run: call Build-Windows.bat Development -Preset ninja-msvc -Fresh

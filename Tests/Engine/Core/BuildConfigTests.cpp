@@ -1,5 +1,17 @@
 #include "Core/BuildConfig.h"
 
+#include <cassert>
+
+#if FS_BUILD_DEBUG
+    #if !defined(_DEBUG) || defined(NDEBUG)
+        #error "Debug requires the debug CRT and active standard assertions."
+    #endif
+#else
+    #if defined(_DEBUG) || !defined(NDEBUG)
+        #error "Development, Profile and Shipping require the release CRT and NDEBUG."
+    #endif
+#endif
+
 static_assert(
     __cplusplus >= 202002L,
     "Freeside requires C++20 or newer."
@@ -37,6 +49,7 @@ static_assert(!FS_ENABLE_GPU_VALIDATION);
 
 #if defined(FS_ASAN_REQUESTED)
 
+static_assert(FS_BUILD_DEVELOPMENT, "ASan is restricted to Development.");
 static_assert(
     FS_ASAN_ENABLED,
     "AddressSanitizer was requested but is not active."
